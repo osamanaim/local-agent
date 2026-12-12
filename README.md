@@ -61,6 +61,8 @@ uv run pytest
 | `src/local_agent/interfaces/` | Frontends (CLI now; TUI and HTTP API later) |
 | `src/local_agent/llm.py` | Model backend setup |
 
+To give an agent a tool, add a function to its `tools.py` and list it in `TOOLS`.
+
 ## How the project was created
 
 ```bash
