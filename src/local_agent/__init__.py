@@ -1,2 +1,5 @@
+from local_agent.interfaces.cli import run
+
+
 def main() -> None:
-    print("Hello from local-agent!")
+    run()
