@@ -4,21 +4,11 @@
 
 ## Setup
 
-Install UV
+Assumes `git`, [uv](https://docs.astral.sh/uv/) and [llama.cpp](https://github.com/ggml-org/llama.cpp) are already installed. If not, see [Reference: build an agent from scratch](#reference-build-an-agent-from-scratch) for the install steps.
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh 
-```
-
-Install llama.cpp
-
-```bash
-brew install llama.cpp
-```
-
-Install dependencies
-
-```bash
+git clone <repo-url> local-agent
+cd local-agent
 uv sync
 ```
 
@@ -63,15 +53,57 @@ uv run pytest
 
 To give an agent a tool, add a function to its `tools.py` and list it in `TOOLS`.
 
-## How the project was created
-
-```bash
-uv init --package --python 3.13
-uv add langgraph python-dotenv langchain-openai
-uv add --dev pytest
-```
-
 ## Misc
 
 Starting llama server 
 llama-server -hf Qwen/Qwen3-8B-GGUF:Q4_K_M -c 16384 --port 8080 --jinja --reasoning off
+
+## Reference: build an agent from scratch
+
+How to set up an AI agent like this one on a brand new PC. These steps are for macOS. On other systems, replace the Homebrew commands with your package manager's equivalent.
+
+Install Homebrew (skip if `brew` already works) and git
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+brew install git
+```
+
+Install uv
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Install llama.cpp, which provides `llama-server` for running the model locally
+
+```bash
+brew install llama.cpp
+```
+
+Create the project
+
+```bash
+uv init --package --python 3.13 local-agent
+cd local-agent
+```
+
+Add the runtime packages
+
+```bash
+uv add langgraph python-dotenv langchain-openai
+```
+
+| Package | Why |
+| --- | --- |
+| `langgraph` | Builds the agent as a graph of steps |
+| `langchain-openai` | Client for the OpenAI-compatible API that `llama-server` exposes |
+| `python-dotenv` | Loads settings from `.env` |
+
+Add the dev packages
+
+```bash
+uv add --dev pytest
+```
+
+From here, add your agent code under `src/local_agent/` (see [Layout](#layout)), then follow [Run](#run).
