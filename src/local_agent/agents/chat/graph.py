@@ -1,12 +1,20 @@
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import SystemMessage
 from langgraph.checkpoint.base import BaseCheckpointSaver
-from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.graph.state import CompiledStateGraph
-from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.prebuilt import ToolNode
+from langgraph.types import Send
 
 from local_agent.agents.chat.prompts import SYSTEM_PROMPT
 from local_agent.agents.chat.tools import TOOLS
+
+
+def route_tool_calls(state: MessagesState):
+    # One step per call. Calls sharing a step all rerun when one is resumed
+    # after an approval, which can send an approved post twice.
+    calls = state["messages"][-1].tool_calls
+    return [Send("tools", [call]) for call in calls] or END
 
 
 def build_graph(
@@ -25,7 +33,6 @@ def build_graph(
     # A tool that raises is reported to the model instead of ending the turn.
     builder.add_node("tools", ToolNode(TOOLS, handle_tool_errors=True))
     builder.add_edge(START, "respond")
-    # Goes to "tools" if the model asked for one, otherwise ends the turn.
-    builder.add_conditional_edges("respond", tools_condition)
+    builder.add_conditional_edges("respond", route_tool_calls, ["tools", END])
     builder.add_edge("tools", "respond")
     return builder.compile(checkpointer=checkpointer)

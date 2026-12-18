@@ -34,6 +34,16 @@ Chat in a second terminal:
 uv run local-agent
 ```
 
+## Telegram
+
+The agent can post to one Telegram channel as a bot. Set it up once:
+
+1. Message `@BotFather` on Telegram, send `/newbot`, and put the token in `.env` as `TELEGRAM_BOT_TOKEN`.
+2. Create a channel and add the bot as an administrator with permission to post messages.
+3. Set `TELEGRAM_CHANNEL` to `@name` for a public channel. For a private one, post something in it, open `https://api.telegram.org/bot<token>/getUpdates`, and use `channel_post.chat.id` (it starts with `-100`).
+
+Posts go out without asking. Set `TELEGRAM_REQUIRE_APPROVAL=true` to see each post in the CLI and answer `y` before it's sent.
+
 ## Test
 
 The tests use a fake model, so no server is needed.
@@ -50,6 +60,7 @@ uv run pytest
 | `src/local_agent/service.py` | The entry point every frontend calls |
 | `src/local_agent/interfaces/` | Frontends (CLI now; TUI and HTTP API later) |
 | `src/local_agent/llm.py` | Model backend setup |
+| `src/local_agent/telegram.py` | Telegram Bot API calls |
 
 To give an agent a tool, add a function to its `tools.py` and list it in `TOOLS`.
 
