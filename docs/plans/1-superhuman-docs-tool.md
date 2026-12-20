@@ -9,6 +9,7 @@ Decided:
 - All entries are on one page, each under a date heading. The page is set in `.env`.
 - "Past day" means the latest day with something written. "Past week" means the 7 days ending on that day.
 - Entries are free text, with nothing marking what is done. The model has to work that out from the wording.
+  - *Update after implementation:* the real export keeps `- [ ]` / `- [x]` checkboxes, so the prompt now tells the model how to read them. Date headings are mixed (`Dec 20`, `Dec 15 —`, `Wed - Dec 02, 2026`), so a date heading is a `##` heading that starts with a date, and a missing year is taken as the one nearest today.
 
 Assumed:
 
@@ -63,7 +64,7 @@ The API's simpler `/content` endpoint isn't used, because it drops tables and li
 
 ## Step 4: add the tool
 
-**`src/local_agent/agents/chat/tools.py`**: replace the `read_superhuman_docs` stub with this, and add it to `TOOLS`.
+**`src/local_agent/agents/chat/tools.py`**: add this, and list it in `TOOLS`.
 
 ```python
 @tool
@@ -125,6 +126,6 @@ Add the two settings to Setup, and `superhuman.py` to the Layout table.
 ## Known limits
 
 - **Older tasks drop out.** Something you planned 10 days ago and never mentioned again won't appear as pending, because only the last 7 days are read.
-- **Done and pending are the model's judgement.** Marking tasks with checkboxes in the journal would let code sort them exactly.
+- **Done and pending are the model's judgement.** Checkboxes help it, but code doesn't sort them, because plain-bullet notes still need reading.
 - Each read stays in the chat history, so several long weeks in one session can fill the 16,384-token context. The CLI would then ask "Is the model server running?", which is misleading. Restarting the chat clears it.
 - Recent edits can take a few seconds to show up in the API.

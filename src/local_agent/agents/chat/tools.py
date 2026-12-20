@@ -1,11 +1,13 @@
 """Tools the chat agent can call. To add one, write it here and list it in TOOLS."""
 
-from datetime import datetime
+from datetime import date, datetime
+from typing import Literal
 
 from langchain_core.tools import tool
 from langgraph.types import interrupt
 
-from local_agent import config, telegram
+from local_agent import config, superhuman, telegram
+from local_agent.agents.chat import journal
 
 
 @tool
@@ -28,4 +30,13 @@ def post_to_telegram(text: str) -> str:
     return f"Posted: {telegram.post(text)}"
 
 
-TOOLS = [current_time, post_to_telegram]
+@tool
+def read_journal(period: Literal["day", "week"]) -> str:
+    """Read the user's daily journal: what they did, plans, and things still to do.
+
+    "day" is the latest entry. "week" is the 7 days ending with the latest entry, and includes that entry.
+    """
+    return journal.recent(superhuman.read_page(), period, date.today())
+
+
+TOOLS = [current_time, post_to_telegram, read_journal]
