@@ -2,6 +2,10 @@
 
 from datetime import date, datetime
 from typing import Literal
+import json
+import sqlite3
+from contextlib import closing
+from datetime import datetime
 
 from langchain_core.tools import tool
 from langgraph.types import interrupt
@@ -40,3 +44,13 @@ def read_journal(period: Literal["day", "week"]) -> str:
 
 
 TOOLS = [current_time, post_to_telegram, read_journal]
+def list_jobs() -> str:
+    """List jobs from the user's local jobs database (the first 5 rows)."""
+    # Read-only, so nothing the model does can change the database.
+    with closing(sqlite3.connect(f"file:{config.JOBS_DB_PATH}?mode=ro", uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        rows = db.execute("SELECT * FROM jobs LIMIT 5").fetchall()
+    return json.dumps([dict(row) for row in rows], default=str)
+
+
+TOOLS = [current_time, post_to_telegram, list_jobs]
