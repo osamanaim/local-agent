@@ -9,6 +9,14 @@ from local_agent.llm import ModelError, get_model
 from local_agent.service import stream_reply
 
 
+def approve_post(request: dict) -> bool:
+    """Show a post and ask before sending it. Ctrl-C and Ctrl-D quit without posting."""
+    print(f"\n\n--- Post to {request['channel']} ---\n{request['text']}\n---")
+    approved = input("Post this? [y/N] ").strip().lower() == "y"
+    print("agent> ", end="", flush=True)
+    return approved
+
+
 def run() -> None:
     graph = build_graph(get_model(), checkpointer=InMemorySaver())
     thread_id = str(uuid4())
@@ -23,7 +31,7 @@ def run() -> None:
                 continue
             try:
                 print("agent> ", end="", flush=True)
-                for chunk in stream_reply(graph, text, thread_id):
+                for chunk in stream_reply(graph, text, thread_id, approve=approve_post):
                     print(chunk, end="", flush=True)
                 print()
             except ModelError as error:
