@@ -2,3 +2,6 @@
 __pycache__/
 .venv/
 .pytest_cache/
+# These hold your phone number and email
+/resume.yaml
+/resumes/

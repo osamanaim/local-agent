@@ -1,0 +1,40 @@
+# The facts your resumes are made from. Copy this to resume.yaml, which git ignores, and fill it in.
+# A page holds about 25 bullets. Write more than that, so there is something to choose from for each job.
+# Everything is required unless it says optional. Put quotes around text that contains ": " or " #".
+
+contact:
+  name:
+  phone:
+  email:
+  linkedin: # optional, like linkedin.com/in/you
+  github: # optional, like github.com/you
+
+education: # newest first. Use [] to leave the section out
+  - school:
+    location:
+    degree:
+    dates: # like Aug. 2018 -- May 2021
+
+experience: # newest first. Every job stays on the resume, with at least one bullet
+  - company:
+    title:
+    location:
+    dates: # like June 2020 -- Present
+    bullets:
+      # A bullet can be just its text.
+      -
+      # Or also list tools and other terms that are true of it, like [Java, continuous integration].
+      # A reworded bullet may only use the posting's terms if they're in its text or its tech.
+      - text:
+        tech: []
+
+projects: [] # optional, and dropped when there's no room. Each one looks like this:
+#  - name:
+#    tech: []
+#    dates: # optional
+#    bullets:
+#      -
+
+skills: # name the categories as you like
+  Languages: []
+  Frameworks: []

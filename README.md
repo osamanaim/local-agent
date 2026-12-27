@@ -111,6 +111,30 @@ To see what the agent would get, without starting the model:
 uv run python -c "from datetime import date; from local_agent import superhuman; from local_agent.agents.chat import journal; print(journal.recent(superhuman.read_page(), 'week', date.today()))"
 ```
 
+## Resumes
+
+A second agent makes a one-page PDF resume, in [Jake's format](https://github.com/jakegut/resume), for each of the newest jobs in the jobs database. Set it up once:
+
+1. Install the LaTeX compiler: `brew install tectonic`. Its first run downloads some packages.
+2. Set `JOBS_DB_PATH` in `.env` to the full path of `jobs.db`.
+3. Copy `resume.example.yaml` to `resume.yaml` and fill it in. Git ignores your copy. A page holds about 25 bullets, so write more than that.
+
+With the model server running:
+
+```bash
+uv run local-agent-resumes                 # the newest 5 jobs
+uv run local-agent-resumes --limit 1
+uv run local-agent-resumes --id <job ID>   # the same job again after a change; can be repeated
+```
+
+"Newest" counts only Mid or Senior Level, Individual Contributor jobs. To change that, edit the filters in `jobs.py`.
+
+Each job gets a folder in `resumes/` with `resume.pdf`, `resume.tex` and `review.md`. The model ranks your bullets and rewords the top 8. Code throws out a rewording that adds or drops a number, adds a tool or a leadership claim, or borrows the posting's words, and uses your own wording instead. **Read `review.md` before you send a resume:** it shows each rewording next to what you wrote, and the checks can't catch every exaggeration.
+
+The PDF's full path is saved in the job's `resume_points` column, replacing what was there. That's the only thing the agent writes to the database. `evaluate.py` in the resume-generator project uses the same column for its matched bullets, so scoring a job after making its resume replaces the path. To put it back, run the job again with `--id`.
+
+If a rejected word is true of that bullet, add it to the bullet's `tech` list in `resume.yaml` and run the job again with `--id`.
+
 ## Test
 
 The tests use a fake model, so no server is needed.
@@ -129,6 +153,8 @@ uv run pytest
 | `src/local_agent/llm.py` | Model backend setup |
 | `src/local_agent/telegram.py` | Telegram Bot API calls |
 | `src/local_agent/superhuman.py` | Superhuman Docs API calls |
+| `src/local_agent/jobs.py` | Reads the jobs database for the resume agent, and saves each resume's path in it |
+| `src/local_agent/latex.py` | Runs tectonic to make PDFs |
 
 To give an agent a tool, add a function to its `tools.py` and list it in `TOOLS`.
 
