@@ -1,11 +1,10 @@
 """Tools the chat agent can call. To add one, write it here and list it in TOOLS."""
 
-from datetime import date, datetime
-from typing import Literal
 import json
 import sqlite3
 from contextlib import closing
-from datetime import datetime
+from datetime import date, datetime
+from typing import Literal
 
 from langchain_core.tools import tool
 from langgraph.types import interrupt
@@ -43,7 +42,7 @@ def read_journal(period: Literal["day", "week"]) -> str:
     return journal.recent(superhuman.read_page(), period, date.today())
 
 
-TOOLS = [current_time, post_to_telegram, read_journal]
+@tool
 def list_jobs() -> str:
     """List jobs from the user's local jobs database (the first 5 rows)."""
     # Read-only, so nothing the model does can change the database.
@@ -53,4 +52,4 @@ def list_jobs() -> str:
     return json.dumps([dict(row) for row in rows], default=str)
 
 
-TOOLS = [current_time, post_to_telegram, list_jobs]
+TOOLS = [current_time, post_to_telegram, read_journal, list_jobs]
