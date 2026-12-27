@@ -34,6 +34,83 @@ Chat in a second terminal:
 uv run local-agent
 ```
 
+## Find models already on your Mac
+
+Models are several GB each, so check what's already downloaded before fetching another.
+
+List the models llama.cpp has downloaded, which includes any that `scripts/serve.sh` fetched:
+
+```bash
+llama-server --cache-list
+```
+
+Each name in the list can be passed to the script, and it starts without downloading anything:
+
+```bash
+MODEL=<name from the list> scripts/serve.sh
+```
+
+These live in `~/.cache/huggingface/hub`. Older llama.cpp versions used `~/Library/Caches/llama.cpp`.
+
+To find model files anywhere in your home folder, largest last:
+
+```bash
+find ~ -name '*.gguf' -not -path '*/.Trash/*' -exec du -shL {} + 2>/dev/null | sort -h
+```
+
+Files of a few MB are tokenizer test files, not models. The `-L` makes `du` report the real size, because the Hugging Face cache stores models as links.
+
+`scripts/serve.sh` only takes Hugging Face names, so start a file found this way with `llama-server` directly:
+
+```bash
+llama-server -m <path-to-file.gguf> -c 16384 --port 8080 --jinja --reasoning off
+```
+
+A model needs about its file size in free memory, plus some room for the context.
+
+Other apps keep their own lists:
+
+| App | List models | Folder |
+| --- | --- | --- |
+| Ollama | `ollama list` | `~/.ollama/models`. The files have no `.gguf` extension, so the `find` above misses them. |
+| LM Studio | `lms ls` | `~/.lmstudio/models`, or `~/.cache/lm-studio/models` in older versions. MLX models there won't run in llama.cpp. |
+
+
+## Delete later
+Download model with better wifi
+```
+python -m mlx_vlm.generate \
+  --model mlx-community/Qwen3.8-27B-4bit \
+  --prompt "Hello" \
+  --max-tokens 64
+
+```
+
+## Telegram
+
+The agent can post to one Telegram channel as a bot. Set it up once:
+
+1. Message `@BotFather` on Telegram, send `/newbot`, and put the token in `.env` as `TELEGRAM_BOT_TOKEN`.
+2. Create a channel and add the bot as an administrator with permission to post messages.
+3. Set `TELEGRAM_CHANNEL` to `@name` for a public channel. For a private one, post something in it, open `https://api.telegram.org/bot<token>/getUpdates`, and use `channel_post.chat.id` (it starts with `-100`).
+
+Posts go out without asking. Set `TELEGRAM_REQUIRE_APPROVAL=true` to see each post in the CLI and answer `y` before it's sent.
+
+## Journal
+
+The agent can summarize the past day or week of a journal kept on one Superhuman Docs page. Set it up once:
+
+1. Create an API token in your Superhuman Docs account settings, read-only and limited to the journal doc if offered, and put it in `.env` as `SUPERHUMAN_API_TOKEN`.
+2. Copy the journal page's link from the browser into `.env` as `SUPERHUMAN_PAGE_URL`.
+
+Each day starts at a `##` heading that begins with a date, like `## Wed - Dec 02, 2026`, and runs until the next `#` or `##` heading. Write tasks as checkboxes and tick them when done. Ask for the day and the week in separate messages: the model is less accurate when asked for both at once.
+
+To see what the agent would get, without starting the model:
+
+```bash
+uv run python -c "from datetime import date; from local_agent import superhuman; from local_agent.agents.chat import journal; print(journal.recent(superhuman.read_page(), 'week', date.today()))"
+```
+
 ## Test
 
 The tests use a fake model, so no server is needed.
@@ -50,6 +127,8 @@ uv run pytest
 | `src/local_agent/service.py` | The entry point every frontend calls |
 | `src/local_agent/interfaces/` | Frontends (CLI now; TUI and HTTP API later) |
 | `src/local_agent/llm.py` | Model backend setup |
+| `src/local_agent/telegram.py` | Telegram Bot API calls |
+| `src/local_agent/superhuman.py` | Superhuman Docs API calls |
 
 To give an agent a tool, add a function to its `tools.py` and list it in `TOOLS`.
 
